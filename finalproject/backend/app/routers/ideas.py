@@ -23,29 +23,39 @@ def list_all_ideas(
 ) -> PaginatedIdeas:
     from sqlalchemy import func
 
-    q = select(Idea)
+    base = select(Idea).join(User, Idea.submitter_id == User.id)
     count_q = select(func.count(Idea.id))
     if status_filter:
-        q = q.where(Idea.status == status_filter)
+        base = base.where(Idea.status == status_filter)
         count_q = count_q.where(Idea.status == status_filter)
     if category:
-        q = q.where(Idea.category == category)
+        base = base.where(Idea.category == category)
         count_q = count_q.where(Idea.category == category)
 
     total = db.scalar(count_q) or 0
     offset = (page - 1) * page_size
-    ideas = db.scalars(q.order_by(Idea.created_at.desc()).offset(offset).limit(page_size)).all()
+    rows = db.execute(
+        select(Idea, User.email.label("submitter_email"))
+        .join(User, Idea.submitter_id == User.id)
+        .where(*([Idea.status == status_filter] if status_filter else []))
+        .where(*([Idea.category == category] if category else []))
+        .order_by(Idea.created_at.desc())
+        .offset(offset)
+        .limit(page_size)
+    ).all()
 
     items = [
         IdeaListItem(
-            id=i.id,
-            title=i.title,
-            category=i.category,
-            status=i.status,
-            created_at=i.created_at,
-            is_overdue=idea_service.compute_is_overdue(i),
+            id=idea.id,
+            title=idea.title,
+            category=idea.category,
+            status=idea.status,
+            created_at=idea.created_at,
+            is_overdue=idea_service.compute_is_overdue(idea),
+            extra_fields=idea.extra_fields or {},
+            submitter_email=email,
         )
-        for i in ideas
+        for idea, email in rows
     ]
     return PaginatedIdeas(items=items, total=total, page=page, page_size=page_size)
 
@@ -67,7 +77,7 @@ def list_my_ideas(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_role("submitter")),
 ) -> PaginatedIdeas:
-    return idea_service.list_mine(current_user.id, page, page_size, db)
+    return idea_service.list_mine(current_user.id, current_user.email, page, page_size, db)
 
 
 @router.get("/{idea_id}", response_model=IdeaDetailResponse)

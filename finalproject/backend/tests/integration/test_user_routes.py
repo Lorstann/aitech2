@@ -1,6 +1,5 @@
 """Integration tests for user management and admin routes — US-016 through US-020 ACs."""
 
-import pytest
 from fastapi.testclient import TestClient
 
 

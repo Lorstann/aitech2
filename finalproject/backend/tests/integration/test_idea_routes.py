@@ -4,8 +4,6 @@ import io
 
 from fastapi.testclient import TestClient
 
-from tests.conftest import mint_access_token
-
 
 def _auth_headers(token: str) -> dict:
     return {"Authorization": f"Bearer {token}"}
@@ -14,7 +12,7 @@ def _auth_headers(token: str) -> dict:
 IDEA_PAYLOAD = {
     "title": "Test Idea",
     "description": "A detailed description of the test idea.",
-    "category": "Process Improvement",
+    "category": "Other",
     "expected_impact": "Saves 10 hours per week.",
 }
 
@@ -72,10 +70,6 @@ class TestGetIdeaDetail:
         self, client: TestClient, submitter_token: str, admin_user, admin_token: str
     ) -> None:
         # Admin creates an idea via a second submitter user
-        from tests.conftest import mint_access_token
-        from app.models.user import User
-        from passlib.context import CryptContext
-        from datetime import datetime, timezone
 
         # Create a second submitter directly in the DB
         # We'll use the client fixture's db via a workaround: register a second user
@@ -157,3 +151,91 @@ class TestAttachment:
             headers=_auth_headers(submitter_token),
         )
         assert resp.status_code == 422
+
+
+# ---------------------------------------------------------------------------
+# Phase 2 — extra_fields validation (US-022)
+# ---------------------------------------------------------------------------
+
+PROCESS_IMPROVEMENT_PAYLOAD = {
+    "title": "Process Idea",
+    "description": "We can improve this process significantly.",
+    "category": "Process Improvement",
+    "expected_impact": "Save 5 hours per week.",
+    "extra_fields": {
+        "affected_team": "Engineering",
+        "time_saved_hours_per_week": 5.0,
+        "involves_automation": True,
+    },
+}
+
+COST_REDUCTION_PAYLOAD = {
+    "title": "Cost Idea",
+    "description": "Reduce costs by optimising vendor contracts.",
+    "category": "Cost Reduction",
+    "expected_impact": "Save $50k per year.",
+    "extra_fields": {
+        "estimated_savings_usd": 50000.0,
+        "payback_period_months": 12,
+    },
+}
+
+
+class TestExtraFields:
+    def test_create_idea_with_valid_extra_fields(
+        self, client: TestClient, submitter_token: str
+    ) -> None:
+        resp = client.post(
+            "/ideas", json=PROCESS_IMPROVEMENT_PAYLOAD, headers=_auth_headers(submitter_token)
+        )
+        assert resp.status_code == 201
+        data = resp.json()
+        assert data["extra_fields"]["affected_team"] == "Engineering"
+        assert data["extra_fields"]["time_saved_hours_per_week"] == 5.0
+
+    def test_extra_fields_returned_in_detail(
+        self, client: TestClient, submitter_token: str
+    ) -> None:
+        create_resp = client.post(
+            "/ideas", json=PROCESS_IMPROVEMENT_PAYLOAD, headers=_auth_headers(submitter_token)
+        )
+        idea_id = create_resp.json()["id"]
+        resp = client.get(f"/ideas/{idea_id}", headers=_auth_headers(submitter_token))
+        assert resp.status_code == 200
+        assert resp.json()["extra_fields"]["affected_team"] == "Engineering"
+
+    def test_extra_fields_returned_in_list(
+        self, client: TestClient, submitter_token: str
+    ) -> None:
+        client.post(
+            "/ideas", json=COST_REDUCTION_PAYLOAD, headers=_auth_headers(submitter_token)
+        )
+        resp = client.get("/ideas/mine", headers=_auth_headers(submitter_token))
+        assert resp.status_code == 200
+        items = resp.json()["items"]
+        assert len(items) == 1
+        assert "extra_fields" in items[0]
+
+    def test_invalid_extra_fields_returns_422(
+        self, client: TestClient, submitter_token: str
+    ) -> None:
+        payload = {
+            "title": "Process Idea",
+            "description": "We can improve this process.",
+            "category": "Process Improvement",
+            "expected_impact": "Save time.",
+            "extra_fields": {
+                # Missing required `affected_team`
+                "time_saved_hours_per_week": 3.0,
+            },
+        }
+        resp = client.post("/ideas", json=payload, headers=_auth_headers(submitter_token))
+        assert resp.status_code == 422
+
+    def test_no_extra_fields_returns_empty_dict(
+        self, client: TestClient, submitter_token: str
+    ) -> None:
+        resp = client.post("/ideas", json=IDEA_PAYLOAD, headers=_auth_headers(submitter_token))
+        assert resp.status_code == 201
+        data = resp.json()
+        assert data["extra_fields"] == {}

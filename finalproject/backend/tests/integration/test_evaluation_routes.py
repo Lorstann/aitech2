@@ -1,6 +1,5 @@
 """Integration tests for evaluation routes — US-013, US-014 ACs."""
 
-import pytest
 from fastapi.testclient import TestClient
 
 
@@ -11,7 +10,7 @@ def _auth_headers(token: str) -> dict:
 IDEA_PAYLOAD = {
     "title": "Eval Test Idea",
     "description": "A detailed description.",
-    "category": "Process Improvement",
+    "category": "Other",
     "expected_impact": "Big impact.",
 }
 

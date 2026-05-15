@@ -2,8 +2,6 @@
 
 from fastapi.testclient import TestClient
 
-from tests.conftest import mint_access_token
-
 
 class TestRegister:
     def test_register_success(self, client: TestClient) -> None:

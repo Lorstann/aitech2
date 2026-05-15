@@ -1,6 +1,6 @@
 import hashlib
 from collections.abc import Generator
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -63,7 +63,7 @@ def mint_access_token(user_id: int) -> str:
     """Mint a short-lived access JWT for testing (no role in payload)."""
     payload = {
         "sub": str(user_id),
-        "exp": datetime.now(timezone.utc) + timedelta(hours=1),
+        "exp": datetime.now(UTC) + timedelta(hours=1),
     }
     return jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
 
@@ -87,7 +87,7 @@ def submitter_user(db: Session) -> User:
         hashed_password=pwd_ctx.hash("Password1!"),
         role="submitter",
         is_active=True,
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
     )
     db.add(user)
     db.flush()
@@ -105,7 +105,7 @@ def admin_user(db: Session) -> User:
         hashed_password=pwd_ctx.hash("AdminPass1!"),
         role="admin",
         is_active=True,
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
     )
     db.add(user)
     db.flush()

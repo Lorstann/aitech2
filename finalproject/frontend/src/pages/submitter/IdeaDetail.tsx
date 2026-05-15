@@ -1,12 +1,13 @@
 import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ideasApi } from '../../api/ideas';
+import { ExtraFieldsDisplay } from '../../components/ExtraFieldsDisplay';
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  submitted: { label: 'Submitted', color: 'bg-blue-100 text-blue-800' },
-  under_review: { label: 'Under Review', color: 'bg-yellow-100 text-yellow-800' },
-  accepted: { label: 'Accepted', color: 'bg-green-100 text-green-800' },
-  rejected: { label: 'Rejected', color: 'bg-red-100 text-red-800' },
+  submitted: { label: 'Submitted', color: 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200' },
+  under_review: { label: 'Under Review', color: 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200' },
+  accepted: { label: 'Accepted', color: 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200' },
+  rejected: { label: 'Rejected', color: 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-200' },
 };
 
 export default function SubmitterIdeaDetail() {
@@ -18,84 +19,103 @@ export default function SubmitterIdeaDetail() {
     queryFn: () => ideasApi.getIdea(ideaId),
   });
 
-  if (isLoading) return <div className="p-6">Loading...</div>;
-  if (isError || !idea) return <div className="p-6 text-red-500">Failed to load idea.</div>;
+  if (isLoading) return (
+    <div className="flex items-center justify-center py-24 text-gray-400">
+      <svg className="animate-spin h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24">
+        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+      </svg>
+      Loading…
+    </div>
+  );
+  if (isError || !idea) return (
+    <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+      Failed to load idea.
+    </div>
+  );
 
   const statusInfo = STATUS_LABELS[idea.status] ?? { label: idea.status, color: 'bg-gray-100 text-gray-800' };
 
   return (
-    <div className="max-w-2xl mx-auto p-6">
-      <Link to="/submitter" className="text-primary-600 text-sm hover:underline mb-4 inline-block">
-        ← Back to Dashboard
+    <div className="max-w-2xl mx-auto">
+      <Link to="/submitter" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-900 mb-5 transition-colors">
+        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
+        Back to My Ideas
       </Link>
 
-      <div className="flex justify-between items-start mb-4">
-        <h1 className="text-2xl font-bold">{idea.title}</h1>
-        <div className="flex items-center gap-2">
+      {/* Title + status */}
+      <div className="flex items-start justify-between gap-4 mb-5">
+        <h1 className="text-2xl font-semibold text-gray-900 leading-tight">{idea.title}</h1>
+        <div className="flex items-center gap-2 shrink-0">
           {idea.is_overdue && (
-            <span className="bg-orange-100 text-orange-700 text-xs px-2 py-1 rounded font-medium">
+            <span className="bg-orange-50 text-orange-600 ring-1 ring-inset ring-orange-200 text-xs px-2.5 py-0.5 rounded-full font-medium">
               ⚠ Overdue
             </span>
           )}
-          <span className={`text-sm px-3 py-1 rounded font-medium ${statusInfo.color}`}>
+          <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${statusInfo.color}`}>
             {statusInfo.label}
           </span>
         </div>
       </div>
 
-      <div className="space-y-4">
-        <div>
-          <p className="text-sm font-medium text-gray-500">Category</p>
-          <p>{idea.category}</p>
-        </div>
-        <div>
-          <p className="text-sm font-medium text-gray-500">Description</p>
-          <p className="whitespace-pre-wrap">{idea.description}</p>
-        </div>
-        <div>
-          <p className="text-sm font-medium text-gray-500">Expected Impact</p>
-          <p className="whitespace-pre-wrap">{idea.expected_impact}</p>
-        </div>
-        <div>
-          <p className="text-sm font-medium text-gray-500">Submitted</p>
-          <p>{new Date(idea.created_at).toLocaleString()}</p>
-        </div>
+      {/* Main content card */}
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-card divide-y divide-gray-100">
+        <dl className="px-6 py-4 grid gap-4">
+          <div>
+            <dt className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Category</dt>
+            <dd className="text-sm text-gray-800">{idea.category}</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Description</dt>
+            <dd className="text-sm text-gray-800 whitespace-pre-wrap">{idea.description}</dd>
+          </div>
+          <div>
+            <dt className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Expected Impact</dt>
+            <dd className="text-sm text-gray-800 whitespace-pre-wrap">{idea.expected_impact}</dd>
+          </div>
+
+          {Object.keys(idea.extra_fields ?? {}).length > 0 && (
+            <div>
+              <dt className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Category Details</dt>
+              <dd><ExtraFieldsDisplay extraFields={idea.extra_fields ?? {}} /></dd>
+            </div>
+          )}
+
+          <div>
+            <dt className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Submitted</dt>
+            <dd className="text-sm text-gray-500">{new Date(idea.created_at).toLocaleString()}</dd>
+          </div>
+        </dl>
 
         {idea.attachment && (
-          <div className="border rounded p-3 bg-gray-50">
-            <p className="text-sm font-medium text-gray-500 mb-1">Attachment</p>
+          <div className="px-6 py-4">
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Attachment</p>
             <a
               href={`/api/ideas/${idea.id}/attachment`}
               target="_blank"
               rel="noreferrer"
-              className="text-primary-600 hover:underline text-sm"
+              className="inline-flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700"
             >
               📎 {idea.attachment.display_filename}
+              <span className="text-gray-400">({(idea.attachment.file_size_bytes / 1024).toFixed(1)} KB)</span>
             </a>
-            <span className="text-gray-400 text-xs ml-2">
-              ({(idea.attachment.file_size_bytes / 1024).toFixed(1)} KB)
-            </span>
           </div>
         )}
 
         {idea.evaluation && (
-          <div className="border rounded p-4 bg-gray-50">
-            <h2 className="font-semibold mb-2">Evaluation Decision</h2>
-            <p className="text-sm">
-              <span className="font-medium">Decision: </span>
-              <span
-                className={
-                  idea.evaluation.decision === 'accepted' ? 'text-green-700' : 'text-red-700'
-                }
-              >
+          <div className="px-6 py-4">
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Evaluation Decision</p>
+            <div className="flex items-center gap-2 mb-2">
+              <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${
+                idea.evaluation.decision === 'accepted'
+                  ? 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200'
+                  : 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-200'
+              }`}>
                 {idea.evaluation.decision.charAt(0).toUpperCase() + idea.evaluation.decision.slice(1)}
               </span>
-            </p>
+            </div>
             {idea.evaluation.comment && (
-              <p className="text-sm mt-2">
-                <span className="font-medium">Comment: </span>
-                {idea.evaluation.comment}
-              </p>
+              <p className="text-sm text-gray-700 mt-2">{idea.evaluation.comment}</p>
             )}
             <p className="text-xs text-gray-400 mt-2">
               Evaluated {new Date(idea.evaluation.evaluated_at).toLocaleString()}

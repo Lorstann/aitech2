@@ -5,6 +5,7 @@ export interface IdeaCreatePayload {
   description: string;
   category: string;
   expected_impact: string;
+  extra_fields?: Record<string, unknown>;
 }
 
 export interface AttachmentResponse {
@@ -32,6 +33,7 @@ export interface IdeaDetail {
   created_at: string;
   status_changed_at: string | null;
   is_overdue: boolean;
+  extra_fields: Record<string, unknown>;
   attachment: AttachmentResponse | null;
   evaluation: EvaluationSummary | null;
 }
@@ -43,6 +45,8 @@ export interface IdeaListItem {
   status: string;
   created_at: string;
   is_overdue: boolean;
+  extra_fields: Record<string, unknown>;
+  submitter_email: string;
 }
 
 export interface PaginatedIdeas {

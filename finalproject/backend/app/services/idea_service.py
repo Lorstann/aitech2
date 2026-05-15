@@ -10,6 +10,7 @@ from app.models.attachment import Attachment
 from app.models.evaluation import Evaluation
 from app.models.idea import Idea
 from app.models.user import User
+from app.schemas.extra_fields import validate_extra_fields
 from app.schemas.idea import (
     VALID_CATEGORIES,
     AttachmentResponse,
@@ -42,6 +43,15 @@ def create_idea(submitter_id: int, data: IdeaCreateRequest, db: Session) -> Idea
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=f"Invalid category. Must be one of: {', '.join(sorted(VALID_CATEGORIES))}",
         )
+    from pydantic import ValidationError
+
+    try:
+        clean_extra = validate_extra_fields(data.category, data.extra_fields or {})
+    except ValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=exc.errors(),
+        ) from None
     now = datetime.now(UTC)
     idea = Idea(
         submitter_id=submitter_id,
@@ -50,6 +60,7 @@ def create_idea(submitter_id: int, data: IdeaCreateRequest, db: Session) -> Idea
         category=data.category,
         expected_impact=data.expected_impact,
         status="submitted",
+        extra_fields=clean_extra if clean_extra else None,
         created_at=now,
         status_changed_at=now,
     )
@@ -60,7 +71,7 @@ def create_idea(submitter_id: int, data: IdeaCreateRequest, db: Session) -> Idea
 
 
 def list_mine(
-    submitter_id: int, page: int, page_size: int, db: Session
+    submitter_id: int, submitter_email: str, page: int, page_size: int, db: Session
 ) -> PaginatedIdeas:
     offset = (page - 1) * page_size
     total = db.scalar(
@@ -82,6 +93,8 @@ def list_mine(
             status=i.status,
             created_at=i.created_at,
             is_overdue=compute_is_overdue(i),
+            extra_fields=i.extra_fields or {},
+            submitter_email=submitter_email,
         )
         for i in ideas
     ]
@@ -109,6 +122,7 @@ def get_idea_detail(idea_id: int, requester: User, db: Session) -> IdeaDetailRes
         created_at=idea.created_at,
         status_changed_at=idea.status_changed_at,
         is_overdue=compute_is_overdue(idea),
+        extra_fields=idea.extra_fields or {},
         attachment=AttachmentResponse.model_validate(attachment) if attachment else None,
         evaluation=EvaluationSummary.model_validate(evaluation) if evaluation else None,
     )

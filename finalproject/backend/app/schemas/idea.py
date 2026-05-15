@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -37,6 +38,7 @@ class IdeaCreateRequest(BaseModel):
     description: str = Field(min_length=1)
     category: str
     expected_impact: str = Field(min_length=1)
+    extra_fields: dict[str, Any] | None = None
 
     def validate_category(self) -> None:
         from fastapi import HTTPException, status
@@ -55,6 +57,8 @@ class IdeaListItem(BaseModel):
     status: str
     created_at: datetime
     is_overdue: bool = False
+    extra_fields: dict[str, Any] = Field(default_factory=dict)
+    submitter_email: str = ""
 
     model_config = {"from_attributes": True}
 
@@ -70,6 +74,7 @@ class IdeaDetailResponse(BaseModel):
     created_at: datetime
     status_changed_at: datetime
     is_overdue: bool = False
+    extra_fields: dict[str, Any] = Field(default_factory=dict)
     attachment: AttachmentResponse | None = None
     evaluation: EvaluationSummary | None = None
 

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Navigate, Route, BrowserRouter as Router, Routes } from 'react-router-dom'
 import { useAuthStore } from './stores/authStore'
 import type { AuthUser } from './stores/authStore'
+import AppShell from './components/layout/AppShell'
 
 // Lazy-imported pages
 import Login from './pages/auth/Login'
@@ -34,7 +35,7 @@ function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
     return <Navigate to="/403" replace />
   }
 
-  return <>{children}</>
+  return <AppShell>{children}</AppShell>
 }
 
 function ForbiddenPage() {
