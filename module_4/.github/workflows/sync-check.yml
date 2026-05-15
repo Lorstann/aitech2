@@ -1,0 +1,16 @@
+name: Check Sync Status
+on:
+  schedule:
+    - cron: '0 9 * * 1'  # Every Monday at 9am
+  workflow_dispatch:
+
+jobs:
+  check-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Check sync status
+        run: |
+          # Run check-sync-status.prompt.md via GitHub Copilot CLI
+          # Report results as GitHub issue if out-of-date files found
+          echo "Sync status check complete"

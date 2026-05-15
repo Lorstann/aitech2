@@ -1,0 +1,114 @@
+"""Idea service: create, list, retrieve, overdue computation."""
+
+from datetime import UTC, date, datetime
+
+from fastapi import HTTPException, status
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.models.attachment import Attachment
+from app.models.evaluation import Evaluation
+from app.models.idea import Idea
+from app.models.user import User
+from app.schemas.idea import (
+    VALID_CATEGORIES,
+    AttachmentResponse,
+    EvaluationSummary,
+    IdeaCreateRequest,
+    IdeaDetailResponse,
+    IdeaListItem,
+    PaginatedIdeas,
+)
+from app.services.utils import business_days_elapsed
+
+TERMINAL_STATUSES = frozenset(["accepted", "rejected"])
+
+
+def compute_is_overdue(idea: Idea) -> bool:
+    """True if idea has been open > 5 business days (Mon-Fri)."""
+    if idea.status in TERMINAL_STATUSES:
+        return False
+    reference: datetime = (
+        idea.created_at if idea.status == "submitted" else idea.status_changed_at
+    )
+    today = date.today()
+    ref_date = reference.date() if isinstance(reference, datetime) else reference
+    return business_days_elapsed(ref_date, today) > 5
+
+
+def create_idea(submitter_id: int, data: IdeaCreateRequest, db: Session) -> Idea:
+    if data.category not in VALID_CATEGORIES:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Invalid category. Must be one of: {', '.join(sorted(VALID_CATEGORIES))}",
+        )
+    now = datetime.now(UTC)
+    idea = Idea(
+        submitter_id=submitter_id,
+        title=data.title,
+        description=data.description,
+        category=data.category,
+        expected_impact=data.expected_impact,
+        status="submitted",
+        created_at=now,
+        status_changed_at=now,
+    )
+    db.add(idea)
+    db.commit()
+    db.refresh(idea)
+    return idea
+
+
+def list_mine(
+    submitter_id: int, page: int, page_size: int, db: Session
+) -> PaginatedIdeas:
+    offset = (page - 1) * page_size
+    total = db.scalar(
+        select(func.count(Idea.id)).where(Idea.submitter_id == submitter_id)
+    ) or 0
+    ideas = db.scalars(
+        select(Idea)
+        .where(Idea.submitter_id == submitter_id)
+        .order_by(Idea.created_at.desc())
+        .offset(offset)
+        .limit(page_size)
+    ).all()
+
+    items = [
+        IdeaListItem(
+            id=i.id,
+            title=i.title,
+            category=i.category,
+            status=i.status,
+            created_at=i.created_at,
+            is_overdue=compute_is_overdue(i),
+        )
+        for i in ideas
+    ]
+    return PaginatedIdeas(items=items, total=total, page=page, page_size=page_size)
+
+
+def get_idea_detail(idea_id: int, requester: User, db: Session) -> IdeaDetailResponse:
+    idea = db.get(Idea, idea_id)
+    if not idea:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Idea not found")
+    if requester.role == "submitter" and idea.submitter_id != requester.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not your idea")
+
+    attachment = db.scalar(select(Attachment).where(Attachment.idea_id == idea_id))
+    evaluation = db.scalar(select(Evaluation).where(Evaluation.idea_id == idea_id))
+
+    return IdeaDetailResponse(
+        id=idea.id,
+        submitter_id=idea.submitter_id,
+        title=idea.title,
+        description=idea.description,
+        category=idea.category,
+        expected_impact=idea.expected_impact,
+        status=idea.status,
+        created_at=idea.created_at,
+        status_changed_at=idea.status_changed_at,
+        is_overdue=compute_is_overdue(idea),
+        attachment=AttachmentResponse.model_validate(attachment) if attachment else None,
+        evaluation=EvaluationSummary.model_validate(evaluation) if evaluation else None,
+    )
