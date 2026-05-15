@@ -1,7 +1,18 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { ideasApi, type IdeaListItem } from '../../api/ideas';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '../../components/ui/alert-dialog';
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   submitted: { label: 'Submitted', color: 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200' },
@@ -13,12 +24,22 @@ const STATUS_LABELS: Record<string, { label: string; color: string }> = {
 export default function SubmitterDashboard() {
   const [page, setPage] = useState(1);
   const pageSize = 10;
+  const queryClient = useQueryClient();
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['my-ideas', page],
     queryFn: () => ideasApi.listMyIdeas(page, pageSize),
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => ideasApi.deleteDraft(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['my-ideas'] });
+    },
+  });
+
+  const drafts = data?.items.filter((i) => i.status === 'draft') ?? [];
+  const submitted = data?.items.filter((i) => i.status !== 'draft') ?? [];
   const totalPages = data ? Math.ceil(data.total / pageSize) : 1;
 
   return (
@@ -72,11 +93,79 @@ export default function SubmitterDashboard() {
         </div>
       )}
 
+      {/* Drafts section — US-025: shown above submitted ideas list */}
+      {data && (
+        <div className="mb-6">
+          <h2 className="text-base font-semibold text-gray-700 mb-2">Drafts</h2>
+          {drafts.length === 0 ? (
+            <p className="text-sm text-gray-400 py-4 text-center bg-white border border-dashed border-gray-200 rounded-xl">
+              No drafts
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {drafts.map((draft: IdeaListItem) => (
+                <div
+                  key={draft.id}
+                  className="flex items-center justify-between bg-white border border-gray-200 rounded-xl px-4 py-3.5"
+                >
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-medium text-gray-900 truncate">{draft.title}</h3>
+                    <p className="text-xs text-gray-400 mt-0.5">
+                      {draft.category} · Last modified:{' '}
+                      {draft.updated_at
+                        ? new Date(draft.updated_at).toLocaleDateString()
+                        : new Date(draft.created_at).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 ml-4 shrink-0">
+                    <span className="text-xs px-2.5 py-0.5 rounded-full font-medium bg-gray-100 text-gray-600">
+                      Draft
+                    </span>
+                    <Link
+                      to={`/submitter/drafts/${draft.id}/edit`}
+                      className="text-xs px-3 py-1.5 border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition"
+                    >
+                      Edit
+                    </Link>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <button className="text-xs px-3 py-1.5 border border-red-200 rounded-lg text-red-600 hover:bg-red-50 transition">
+                          Delete
+                        </button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete draft?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This will permanently delete &quot;{draft.title}&quot; and all its
+                            attachments. This action cannot be undone.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => deleteMutation.mutate(draft.id)}
+                            className="bg-red-600 hover:bg-red-700"
+                          >
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Idea cards */}
-      {data && data.items.length > 0 && (
+      {data && submitted.length > 0 && (
         <>
+          <h2 className="text-base font-semibold text-gray-700 mb-2">Submitted</h2>
           <div className="space-y-2">
-            {data.items.map((idea: IdeaListItem) => (
+            {submitted.map((idea: IdeaListItem) => (
               <Link
                 key={idea.id}
                 to={`/submitter/ideas/${idea.id}`}

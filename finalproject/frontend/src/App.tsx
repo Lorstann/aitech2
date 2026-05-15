@@ -9,6 +9,7 @@ import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
 import SubmitterDashboard from './pages/submitter/Dashboard'
 import IdeaForm from './pages/submitter/IdeaForm'
+import DraftEdit from './pages/submitter/DraftEdit'
 import SubmitterIdeaDetail from './pages/submitter/IdeaDetail'
 import EvaluatorDashboard from './pages/evaluator/Dashboard'
 import EvaluatorIdeaDetail from './pages/evaluator/IdeaDetail'
@@ -89,6 +90,14 @@ export default function App() {
             element={
               <ProtectedRoute allowedRoles={['submitter']}>
                 <SubmitterIdeaDetail />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/submitter/drafts/:id/edit"
+            element={
+              <ProtectedRoute allowedRoles={['submitter']}>
+                <DraftEdit />
               </ProtectedRoute>
             }
           />

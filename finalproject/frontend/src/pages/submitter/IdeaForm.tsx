@@ -6,6 +6,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { ideasApi } from '../../api/ideas';
 import { CATEGORY_GUIDANCE } from '../../config/extraFieldLabels';
+import FileDropZone from '../../components/attachments/FileDropZone';
 
 // T013: canonical categories matching backend VALID_CATEGORIES
 export const CATEGORIES = [
@@ -19,7 +20,7 @@ export const CATEGORIES = [
 
 type Category = (typeof CATEGORIES)[number];
 
-interface ExtraFieldConfig {
+export interface ExtraFieldConfig {
   key: string;
   label: string;
   type: 'text' | 'number' | 'boolean' | 'select';
@@ -27,7 +28,7 @@ interface ExtraFieldConfig {
   options?: string[];
 }
 
-const EXTRA_FIELD_CONFIGS: Record<Category, ExtraFieldConfig[]> = {
+export const EXTRA_FIELD_CONFIGS: Record<Category, ExtraFieldConfig[]> = {
   'Cost Reduction': [
     { key: 'estimated_savings_usd', label: 'Estimated Savings (USD)', type: 'number' },
     { key: 'payback_period_months', label: 'Payback Period (months)', type: 'number' },
@@ -102,7 +103,10 @@ type FormValues = z.infer<typeof schema>;
 export default function IdeaForm() {
   const navigate = useNavigate();
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [attachmentFile, setAttachmentFile] = useState<File | undefined>(undefined);
+  // US-021: multi-file selection state managed by FileDropZone
+  const [attachmentFiles, setAttachmentFiles] = useState<File[]>([]);
+  // US-024: track whether the user is saving as draft or submitting
+  const [intent, setIntent] = useState<'draft' | 'submit'>('submit');
 
   const {
     register,
@@ -143,20 +147,20 @@ export default function IdeaForm() {
         }
       }
 
-      const idea = await ideasApi.createIdea({
+      await ideasApi.createIdea({
         title: data.title,
         description: data.description,
         category: data.category,
         expected_impact: data.expected_impact,
         extra_fields: Object.keys(cleanExtra).length > 0 ? cleanExtra : undefined,
+        attachments: attachmentFiles,  // US-021
+        intent,  // US-024
       });
-      if (attachmentFile) {
-        await ideasApi.uploadAttachment(idea.id, attachmentFile);
-      }
-      return idea;
+      return;
     },
     onSuccess: () => navigate('/submitter'),
     onError: (err: unknown) => {
+      // US-024 AC-4: form fields and files remain intact on error (state is not cleared)
       const detail = (err as { response?: { data?: { detail?: unknown } } })?.response?.data
         ?.detail;
       if (Array.isArray(detail)) {
@@ -170,6 +174,33 @@ export default function IdeaForm() {
   const onSubmit = (data: FormValues) => {
     setSubmitError(null);
     mutation.mutate(data);
+  };
+
+  // US-024: Save Draft — relax validation so only title+category are enforced
+  const handleSaveDraft = () => {
+    setIntent('draft');
+    setSubmitError(null);
+    const rawExtra = (watch('extra_fields') ?? {}) as Record<string, unknown>;
+    ideasApi
+      .createIdea({
+        title: watch('title') || '',
+        description: watch('description') || '',
+        category: watch('category') || '',
+        expected_impact: watch('expected_impact') || '',
+        extra_fields: Object.keys(rawExtra).length > 0 ? rawExtra : undefined,
+        attachments: attachmentFiles,
+        intent: 'draft',
+      })
+      .then(() => navigate('/submitter'))
+      .catch((err: unknown) => {
+        const detail = (err as { response?: { data?: { detail?: unknown } } })?.response?.data
+          ?.detail;
+        if (Array.isArray(detail)) {
+          setSubmitError(detail.map((e: { msg?: string }) => e.msg ?? '').join('; '));
+        } else {
+          setSubmitError((detail as string) ?? 'Failed to save draft. Please try again.');
+        }
+      });
   };
 
   const currentConfigs = watchedCategory
@@ -306,13 +337,10 @@ export default function IdeaForm() {
 
         <div>
           <label className="block text-sm font-medium mb-1">
-            Attachment (optional, max 10 MB)
+            Attachments (optional, up to 5 files, 10 MB each)
           </label>
-          <input
-            type="file"
-            onChange={(e) => setAttachmentFile(e.target.files?.[0])}
-            className="w-full border rounded px-3 py-2"
-          />
+          {/* US-021/US-023: FileDropZone replaces single file input */}
+          <FileDropZone files={attachmentFiles} onChange={setAttachmentFiles} />
         </div>
 
         {submitError && (
@@ -321,13 +349,23 @@ export default function IdeaForm() {
           </div>
         )}
 
-        <button
-          type="submit"
-          disabled={mutation.isPending}
-          className="w-full bg-primary-600 text-white py-2 px-4 rounded hover:bg-primary-700 disabled:opacity-50"
-        >
-          {mutation.isPending ? 'Submitting...' : 'Submit Idea'}
-        </button>
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={handleSaveDraft}
+            disabled={mutation.isPending}
+            className="flex-1 bg-gray-100 text-gray-700 py-2 px-4 rounded hover:bg-gray-200 disabled:opacity-50 border border-gray-300"
+          >
+            Save Draft
+          </button>
+          <button
+            type="submit"
+            disabled={mutation.isPending}
+            className="flex-1 bg-primary-600 text-white py-2 px-4 rounded hover:bg-primary-700 disabled:opacity-50"
+          >
+            {mutation.isPending && intent === 'submit' ? 'Submitting...' : 'Submit Idea'}
+          </button>
+        </div>
       </form>
     </div>
   );

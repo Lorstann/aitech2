@@ -11,7 +11,7 @@ class Attachment(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     idea_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("ideas.id"), nullable=False, unique=True
+        Integer, ForeignKey("ideas.id"), nullable=False, index=True
     )
     display_filename: Mapped[str] = mapped_column(String(100), nullable=False)
     mime_type: Mapped[str] = mapped_column(String(127), nullable=False)
