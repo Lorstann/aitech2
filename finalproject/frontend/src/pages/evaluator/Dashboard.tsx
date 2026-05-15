@@ -15,10 +15,10 @@ const CATEGORIES = [
 const STATUSES = ['submitted', 'under_review', 'accepted', 'rejected'];
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  submitted: { label: 'Submitted', color: 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200' },
-  under_review: { label: 'Under Review', color: 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200' },
-  accepted: { label: 'Accepted', color: 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200' },
-  rejected: { label: 'Rejected', color: 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-200' },
+  submitted:    { label: 'Submitted',    color: 'bg-primary-100 text-primary-700 ring-1 ring-inset ring-primary-300' },
+  under_review: { label: 'Under Review', color: 'bg-warning-100 text-warning-600 ring-1 ring-inset ring-warning-500/30' },
+  accepted:     { label: 'Accepted',     color: 'bg-success-100 text-success-700 ring-1 ring-inset ring-success-500/30' },
+  rejected:     { label: 'Rejected',     color: 'bg-danger-100 text-danger-600 ring-1 ring-inset ring-danger-500/30' },
 };
 
 export default function EvaluatorDashboard() {
@@ -54,7 +54,7 @@ export default function EvaluatorDashboard() {
       {/* Page header */}
       <div className="flex items-center justify-between mb-5">
         <div>
-          <h1 className="text-xl font-semibold text-gray-900">All Ideas</h1>
+          <h1 className="text-2xl font-bold text-gradient-brand">All Ideas</h1>
           {data && (
             <p className="text-sm text-gray-500 mt-0.5">
               {data.total} {data.total === 1 ? 'idea' : 'ideas'} total
@@ -68,7 +68,7 @@ export default function EvaluatorDashboard() {
         <select
           value={statusFilter}
           onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-          className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 transition"
+          className="border border-primary-200 rounded-lg px-3 py-2 text-sm bg-white/80 focus:outline-none focus:ring-2 focus:ring-primary-500 transition"
         >
           <option value="">All Statuses</option>
           {STATUSES.map((s) => (
@@ -78,7 +78,7 @@ export default function EvaluatorDashboard() {
         <select
           value={categoryFilter}
           onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }}
-          className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 transition"
+          className="border border-primary-200 rounded-lg px-3 py-2 text-sm bg-white/80 focus:outline-none focus:ring-2 focus:ring-primary-500 transition"
         >
           <option value="">All Categories</option>
           {CATEGORIES.map((c) => (
@@ -123,31 +123,31 @@ export default function EvaluatorDashboard() {
       {/* Table */}
       {data && data.items.length > 0 && (
         <>
-          <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-card">
+          <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-primary-100 overflow-hidden shadow-card-colored">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50">
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Title</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Submitted By</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide hidden md:table-cell">Category</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</th>
-                  <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide hidden sm:table-cell">Date</th>
+                <tr className="border-b border-primary-100 bg-gradient-to-r from-primary-50 to-accent-50">
+                  <th className="text-left px-4 py-3 text-xs font-bold text-primary-600 uppercase tracking-wide">Title</th>
+                  <th className="text-left px-4 py-3 text-xs font-bold text-primary-600 uppercase tracking-wide">Submitted By</th>
+                  <th className="text-left px-4 py-3 text-xs font-bold text-primary-600 uppercase tracking-wide hidden md:table-cell">Category</th>
+                  <th className="text-left px-4 py-3 text-xs font-bold text-primary-600 uppercase tracking-wide">Status</th>
+                  <th className="text-left px-4 py-3 text-xs font-bold text-primary-600 uppercase tracking-wide hidden sm:table-cell">Date</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {data.items.map((idea: IdeaListItem) => (
                   <tr
                     key={idea.id}
-                    className={`hover:bg-primary-50/50 cursor-pointer transition-colors ${
-                      idea.is_overdue ? 'bg-orange-50/60' : ''
+                    className={`hover:bg-primary-50/60 cursor-pointer transition-colors ${
+                      idea.is_overdue ? 'bg-warning-50/60' : ''
                     }`}
                     onClick={() => navigate(`/evaluator/ideas/${idea.id}`)}
                   >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-gray-900 max-w-xs truncate">{idea.title}</span>
+                        <span className="font-semibold text-gray-900 max-w-xs truncate">{idea.title}</span>
                         {idea.is_overdue && (
-                          <span className="shrink-0 bg-orange-50 text-orange-600 ring-1 ring-inset ring-orange-200 text-[10px] px-1.5 py-0.5 rounded-full font-semibold">
+                          <span className="shrink-0 bg-warning-100 text-warning-600 ring-1 ring-inset ring-warning-500/30 text-[10px] px-1.5 py-0.5 rounded-full font-bold">
                             OVERDUE
                           </span>
                         )}
@@ -157,7 +157,7 @@ export default function EvaluatorDashboard() {
                     <td className="px-4 py-3 text-gray-500 hidden md:table-cell">{idea.category}</td>
                     <td className="px-4 py-3">
                       <span
-                        className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${
+                        className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${
                           STATUS_LABELS[idea.status]?.color ?? 'bg-gray-100 text-gray-600'
                         }`}
                       >
@@ -178,7 +178,7 @@ export default function EvaluatorDashboard() {
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                className="px-3 py-1.5 border border-primary-200 rounded-lg text-sm text-primary-600 hover:bg-primary-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
               >
                 ← Prev
               </button>
@@ -188,7 +188,7 @@ export default function EvaluatorDashboard() {
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
-                className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                className="px-3 py-1.5 border border-primary-200 rounded-lg text-sm text-primary-600 hover:bg-primary-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
               >
                 Next →
               </button>

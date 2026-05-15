@@ -233,7 +233,7 @@ export default function DraftEdit() {
               <p className="mt-1 text-xs text-red-600">{errors.category.message}</p>
             )}
             {guidanceEntry && (
-              <p className="mt-1 text-xs text-gray-500">{guidanceEntry.description}</p>
+              <p className="mt-1 text-xs text-gray-500">{guidanceEntry}</p>
             )}
           </div>
 

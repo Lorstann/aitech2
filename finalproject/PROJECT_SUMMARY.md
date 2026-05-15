@@ -21,12 +21,18 @@ InnovatEPAM Portal is a full-stack employee innovation management platform built
 - [x] Category-specific guidance
 
 ### Phase 3: Multi-Media Support
-- [ ] Multiple file attachments
-- [ ] File preview capabilities
+- [x] Multiple file attachments (up to 5 per idea, PNG/JPG/PDF/DOCX, 10 MB each)
+- [x] Drag-and-drop file upload with FileDropZone component
+- [x] Attachment listing and download per idea
+- [x] Pre-upload validation (type + size) before idea is created to prevent orphaned records
 
 ### Phase 4: Draft Management
-- [ ] Save ideas as drafts
-- [ ] Edit drafts before submission
+- [x] Save ideas as drafts (title + category required; description/impact optional)
+- [x] Drafts excluded from evaluator/admin queues at all times
+- [x] Draft listing section on submitter dashboard with last-modified date
+- [x] Delete draft with confirmation dialog (AlertDialog) and attachment cleanup
+- [x] Edit draft — pre-populated form, add/remove attachments, dynamic attachment count cap
+- [x] Submit draft — promotes to submitted and appears in evaluator queue
 
 ### Phase 5: Multi-Stage Review
 - [ ] Configurable evaluation stages
@@ -68,6 +74,16 @@ The idea submission form used `z.instanceof(File).optional()` to validate the op
 
 **Solution:** Removed the attachment field from the Zod schema entirely and managed it via a separate `useState<File | undefined>` hook, reading `e.target.files?.[0]` directly in the `onChange` handler. The file is then appended to the `FormData` object manually at submit time.
 
+### Challenge 3: NOT NULL constraint on draft creation
+The `Idea` model had `description` and `expected_impact` as non-nullable database columns, and the Pydantic schema enforced `min_length=1` on both. Drafts intentionally allow these fields to be empty, so POSTing a draft with only title and category triggered a Pydantic validation error before reaching the service layer.
+
+**Solution:** Changed the router's `Form` parameters to `default=""` for both fields, resolved `intent` before validation, and applied the `min_length` check only for `intent="submit"` at the router level. The service stores an empty string for drafts, satisfying the NOT NULL constraint without exposing partial data to evaluators.
+
+### Challenge 4: Attachment deletion ordering on PATCH
+When editing a draft, the frontend can remove existing attachments and add new ones in the same request. An early implementation called `delete_attachments()` before `update_idea()`. If the save failed validation (e.g. submitting without a description), the files were already deleted from disk but the idea row was unchanged — leaving the DB referencing files that no longer existed.
+
+**Solution:** Enforced strict ordering in the PATCH endpoint: `update_idea()` is called first; `delete_attachments()` is only called after a successful save. All validation errors raised during `update_idea()` now abort before any file deletion occurs.
+
 ## AI Collaboration
 
 ### Tools Used
@@ -86,8 +102,8 @@ Complex multi-file edits occasionally produced duplicate content when the tool r
 | Setup & SpecKit | [time] |
 | Phase 1: Core Portal | [time] |
 | Phase 2: Smart Submission Forms | [time] |
-| Phase 3: Multi-Media Support | — (not started) |
-| Phase 4: Draft Management | — (not started) |
+| Phase 3: Multi-Media Support | [time] |
+| Phase 4: Draft Management | [time] |
 | Phase 5: Multi-Stage Review | — (not started) |
 | Phase 6: Blind Review | — (not started) |
 | Phase 7: Scoring System | — (not started) |
