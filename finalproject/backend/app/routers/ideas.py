@@ -19,20 +19,23 @@ router = APIRouter()
 @router.get("", response_model=PaginatedIdeas)
 def list_all_ideas(
     status_filter: str | None = Query(None, alias="status"),
+    stage: str | None = Query(None),
     category: str | None = Query(None),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_role("admin")),
+    current_user: User = Depends(require_role("evaluator", "admin")),
 ) -> PaginatedIdeas:
+    # `stage` is a semantic alias for the pipeline-status filter
+    effective_status = status_filter or stage
     base = select(Idea).join(User, Idea.submitter_id == User.id)
     count_q = select(func.count(Idea.id))
     # FR-003: drafts are always excluded from the admin queue regardless of status filter
     base = base.where(Idea.status != "draft")
     count_q = count_q.where(Idea.status != "draft")
-    if status_filter:
-        base = base.where(Idea.status == status_filter)
-        count_q = count_q.where(Idea.status == status_filter)
+    if effective_status:
+        base = base.where(Idea.status == effective_status)
+        count_q = count_q.where(Idea.status == effective_status)
     if category:
         base = base.where(Idea.category == category)
         count_q = count_q.where(Idea.category == category)
@@ -43,7 +46,7 @@ def list_all_ideas(
         select(Idea, User.email.label("submitter_email"))
         .join(User, Idea.submitter_id == User.id)
         .where(Idea.status != "draft")
-        .where(*([Idea.status == status_filter] if status_filter else []))
+        .where(*([Idea.status == effective_status] if effective_status else []))
         .where(*([Idea.category == category] if category else []))
         .order_by(Idea.created_at.desc())
         .offset(offset)

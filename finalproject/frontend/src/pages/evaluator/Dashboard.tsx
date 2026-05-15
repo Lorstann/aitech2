@@ -12,13 +12,28 @@ const CATEGORIES = [
   'Other',
 ];
 
-const STATUSES = ['submitted', 'under_review', 'accepted', 'rejected'];
+const STATUSES = [
+  'submitted',
+  'technical_review',
+  'business_review',
+  'final_review',
+  'under_review',
+  'needs_revision',
+  'approved',
+  'accepted',
+  'rejected',
+];
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  submitted:    { label: 'Submitted',    color: 'bg-primary-100 text-primary-700 ring-1 ring-inset ring-primary-300' },
-  under_review: { label: 'Under Review', color: 'bg-warning-100 text-warning-600 ring-1 ring-inset ring-warning-500/30' },
-  accepted:     { label: 'Accepted',     color: 'bg-success-100 text-success-700 ring-1 ring-inset ring-success-500/30' },
-  rejected:     { label: 'Rejected',     color: 'bg-danger-100 text-danger-600 ring-1 ring-inset ring-danger-500/30' },
+  submitted:        { label: 'Submitted',            color: 'bg-primary-100 text-primary-700 ring-1 ring-inset ring-primary-300' },
+  under_review:     { label: 'Under Review',         color: 'bg-warning-100 text-warning-600 ring-1 ring-inset ring-warning-500/30' },
+  accepted:         { label: 'Accepted',             color: 'bg-success-100 text-success-700 ring-1 ring-inset ring-success-500/30' },
+  rejected:         { label: 'Rejected',             color: 'bg-danger-100 text-danger-600 ring-1 ring-inset ring-danger-500/30' },
+  technical_review: { label: 'Technical Review',     color: 'bg-blue-100 text-blue-700 ring-1 ring-inset ring-blue-300' },
+  business_review:  { label: 'Business Review',      color: 'bg-purple-100 text-purple-700 ring-1 ring-inset ring-purple-300' },
+  final_review:     { label: 'Final Review',         color: 'bg-indigo-100 text-indigo-700 ring-1 ring-inset ring-indigo-300' },
+  approved:         { label: 'Approved',             color: 'bg-emerald-100 text-emerald-700 ring-1 ring-inset ring-emerald-300' },
+  needs_revision:   { label: 'Needs Revision',       color: 'bg-amber-100 text-amber-700 ring-1 ring-inset ring-amber-300' },
 };
 
 export default function EvaluatorDashboard() {

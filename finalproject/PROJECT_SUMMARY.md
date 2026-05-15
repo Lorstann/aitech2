@@ -2,7 +2,7 @@
 
 ## Overview
 
-InnovatEPAM Portal is a full-stack employee innovation management platform built with React + FastAPI. Employees submit structured ideas across six categories with dynamic, category-specific form fields; evaluators (admins) review, claim, and decide on submissions through a workflow dashboard. The portal includes role-based access control, JWT authentication, file attachment support, and an admin metrics dashboard.
+InnovatEPAM Portal is a full-stack employee innovation management platform built with React + FastAPI. Employees submit structured ideas across six categories with dynamic, category-specific form fields; evaluators review submissions through a configurable 4-stage pipeline (Initial Screening → Technical Review → Business Impact Assessment → Final Selection); admins make final stage decisions and approve ideas; and submitters can track their idea's progress through the pipeline in real time. The portal includes role-based access control, JWT authentication, file attachment support, a draft management workflow, and an admin metrics dashboard.
 
 ## Phases Completed
 
@@ -34,9 +34,17 @@ InnovatEPAM Portal is a full-stack employee innovation management platform built
 - [x] Edit draft — pre-populated form, add/remove attachments, dynamic attachment count cap
 - [x] Submit draft — promotes to submitted and appears in evaluator queue
 
-### Phase 5: Multi-Stage Review
-- [ ] Configurable evaluation stages
-- [ ] Stage-specific actions
+### Phase 5: Multi-Stage Review Pipeline
+- [x] Configurable 4-stage evaluation pipeline: Initial Screening → Technical Review → Business Impact Assessment → Final Selection
+- [x] `pipeline_stages` and `stage_reviews` tables with Alembic migration; `ideas.status` widened to VARCHAR(30)
+- [x] Stage state machine (`stage_service.py`): expected-stage validation, valid-outcome enforcement, stage-4 admin-only gate, duplicate-review guard (409), rejection/needs_revision flows, comment-required validation
+- [x] Three new endpoints: `GET /stages`, `POST /ideas/{id}/advance`, `GET /ideas/{id}/reviews`
+- [x] `GET /ideas?stage=` filter parameter for evaluators to filter queue by pipeline status
+- [x] `StageProgress` component — 4-dot visual indicator with filled/active/rejected/needs_revision/pending states
+- [x] Evaluator idea detail: stage name + description, outcome `<select>`, comment textarea, stage review history, needs_revision disabled panel
+- [x] Submitter idea detail: read-only pipeline progress bar, "Approved for implementation" banner, needs_revision info panel
+- [x] Evaluator dashboard: pipeline status badges (technical_review, business_review, final_review, approved, needs_revision), stage filter `<select>`
+- [x] 22 backend integration tests; 70 frontend Vitest tests; 94% backend coverage; ≥ 70% frontend coverage on feature files
 
 ### Phase 6: Blind Review
 - [ ] Anonymous evaluation mode
@@ -60,7 +68,7 @@ InnovatEPAM Portal is a full-stack employee innovation management platform built
 
 **Modular monolith (ADR-001):** Chose a single FastAPI application with clearly separated modules (`routers/`, `services/`, `models/`, `schemas/`) over microservices. At this project scale, microservices would add deployment and network complexity without meaningful benefit. The clear internal boundaries make a future split straightforward if needed.
 
-**DB-authoritative RBAC (ADR-004):** User roles are stored in the database and embedded in the JWT at login time. Rather than checking roles on every request against a live DB query, the JWT carries the role and the backend validates it statically. This keeps the auth layer stateless while still allowing role changes to take effect on the next login.
+**DB-authoritative RBAC (ADR-004):** User roles are stored in the database and fetched on every authenticated request (not embedded in the JWT payload). The JWT contains only `{sub: user_id, exp}`, and `get_current_user` performs a DB lookup on each request. This ensures role changes take effect immediately without requiring a re-login, at the cost of one extra DB query per request — acceptable for this scale.
 
 ## Challenges & Solutions
 
@@ -95,6 +103,11 @@ Spec-first development with SpecKit meant every implementation step had clear ac
 ### What Could Be Improved
 Complex multi-file edits occasionally produced duplicate content when the tool replaced only a portion of a file — requiring manual cleanup. Being more explicit about "replace the entire file" vs "replace this block" in prompts would reduce this friction.
 
+### Challenge 5: SQLite returning JSON columns as strings
+SQLAlchemy's `mapped_column(JSON)` stores JSON data correctly, but when reading from SQLite at runtime, `valid_outcomes` was returned as a raw JSON string instead of a parsed Python list. This caused a `TypeError: string indices must be integers` crash in the service layer and a Pydantic `ValidationError` in the schema layer when iterating over the outcomes.
+
+**Solution:** Added `json.loads()` normalization in `stage_service.py` before accessing the outcomes list, and a `@field_validator("valid_outcomes", mode="before")` in `PipelineStageResponse` that calls `json.loads()` when the incoming value is a string. Integration tests use an in-memory SQLite DB that returns the parsed list natively, which is why the bug only appeared at runtime and not during testing.
+
 ## Time Breakdown
 
 | Phase | Actual |
@@ -104,7 +117,7 @@ Complex multi-file edits occasionally produced duplicate content when the tool r
 | Phase 2: Smart Submission Forms | [time] |
 | Phase 3: Multi-Media Support | [time] |
 | Phase 4: Draft Management | [time] |
-| Phase 5: Multi-Stage Review | — (not started) |
+| Phase 5: Multi-Stage Review Pipeline | [time] |
 | Phase 6: Blind Review | — (not started) |
 | Phase 7: Scoring System | — (not started) |
 | Documentation | [time] |

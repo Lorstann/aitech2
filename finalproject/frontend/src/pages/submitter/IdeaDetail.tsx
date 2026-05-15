@@ -2,15 +2,27 @@ import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ideasApi } from '../../api/ideas';
 import { filesApi } from '../../api/files';
+import { stagesApi } from '../../api/stages';
 import { ExtraFieldsDisplay } from '../../components/ExtraFieldsDisplay';
 import AttachmentCard from '../../components/attachments/AttachmentCard';
+import { StageProgress } from '../../components/shared/StageProgress';
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  submitted: { label: 'Submitted', color: 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200' },
-  under_review: { label: 'Under Review', color: 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200' },
-  accepted: { label: 'Accepted', color: 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200' },
-  rejected: { label: 'Rejected', color: 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-200' },
+  submitted:        { label: 'Submitted',        color: 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200' },
+  under_review:     { label: 'Under Review',     color: 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200' },
+  accepted:         { label: 'Accepted',         color: 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200' },
+  rejected:         { label: 'Rejected',         color: 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-200' },
+  technical_review: { label: 'Technical Review', color: 'bg-blue-100 text-blue-700 ring-1 ring-inset ring-blue-300' },
+  business_review:  { label: 'Business Review',  color: 'bg-purple-50 text-purple-700 ring-1 ring-inset ring-purple-200' },
+  final_review:     { label: 'Final Review',     color: 'bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-200' },
+  approved:         { label: 'Approved',         color: 'bg-emerald-100 text-emerald-800 ring-1 ring-inset ring-emerald-300' },
+  needs_revision:   { label: 'Needs Revision',   color: 'bg-amber-100 text-amber-700 ring-1 ring-inset ring-amber-300' },
 };
+
+const PIPELINE_STATUSES = new Set([
+  'submitted', 'technical_review', 'business_review', 'final_review', 'approved',
+  'rejected', 'needs_revision',
+]);
 
 export default function SubmitterIdeaDetail() {
   const { id } = useParams<{ id: string }>();
@@ -25,6 +37,13 @@ export default function SubmitterIdeaDetail() {
   const { data: attachments = [] } = useQuery({
     queryKey: ['attachments', ideaId],
     queryFn: () => filesApi.listAttachments(ideaId),
+    enabled: !!ideaId,
+  });
+
+  // US-023: fetch stage reviews so submitter can track pipeline progress
+  const { data: stageReviews = [] } = useQuery({
+    queryKey: ['idea-reviews', ideaId],
+    queryFn: () => stagesApi.getIdeaReviews(ideaId),
     enabled: !!ideaId,
   });
 
@@ -44,6 +63,7 @@ export default function SubmitterIdeaDetail() {
   );
 
   const statusInfo = STATUS_LABELS[idea.status] ?? { label: idea.status, color: 'bg-gray-100 text-gray-800' };
+  const isPipelineIdea = PIPELINE_STATUSES.has(idea.status);
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -51,6 +71,27 @@ export default function SubmitterIdeaDetail() {
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
         Back to My Ideas
       </Link>
+
+      {/* US-023: "Approved for implementation" banner */}
+      {idea.status === 'approved' && (
+        <div className="mb-5 rounded-2xl bg-emerald-50 border border-emerald-200 px-6 py-4">
+          <p className="text-sm font-semibold text-emerald-800">✓ Approved for implementation</p>
+          <p className="text-xs text-emerald-700 mt-1">
+            Your idea has been selected! The team will be in touch with next steps.
+          </p>
+        </div>
+      )}
+
+      {/* US-023 (T019): needs_revision info panel */}
+      {idea.status === 'needs_revision' && (
+        <div className="mb-5 rounded-2xl bg-amber-50 border border-amber-200 px-6 py-4">
+          <p className="text-sm font-semibold text-amber-800">Action required: Revision requested</p>
+          <p className="text-xs text-amber-700 mt-1">
+            An evaluator has requested changes to your idea. Please review the stage feedback below
+            and re-submit when ready.
+          </p>
+        </div>
+      )}
 
       {/* Title + status */}
       <div className="flex items-start justify-between gap-4 mb-5">
@@ -66,6 +107,14 @@ export default function SubmitterIdeaDetail() {
           </span>
         </div>
       </div>
+
+      {/* US-023: Pipeline progress indicator */}
+      {isPipelineIdea && (
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-card px-6 py-5 mb-5">
+          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Review Progress</p>
+          <StageProgress currentStatus={idea.status} reviews={stageReviews} />
+        </div>
+      )}
 
       {/* Main content card */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-card divide-y divide-gray-100">

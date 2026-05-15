@@ -121,3 +121,50 @@ def submitter_token(submitter_user: User) -> str:
 @pytest.fixture()
 def admin_token(admin_user: User) -> str:
     return mint_access_token(admin_user.id)
+
+
+@pytest.fixture()
+def evaluator_user(db: Session) -> User:
+    from passlib.context import CryptContext
+
+    pwd_ctx = CryptContext(schemes=["bcrypt"], deprecated="auto")
+    user = User(
+        email="evaluator@example.com",
+        hashed_password=pwd_ctx.hash("EvalPass1!"),
+        role="evaluator",
+        is_active=True,
+        created_at=datetime.now(UTC),
+    )
+    db.add(user)
+    db.flush()
+    db.refresh(user)
+    return user
+
+
+@pytest.fixture()
+def evaluator_token(evaluator_user: User) -> str:
+    return mint_access_token(evaluator_user.id)
+
+
+@pytest.fixture()
+def evaluator2_user(db: Session) -> User:
+    """A second evaluator for duplicate-review tests."""
+    from passlib.context import CryptContext
+
+    pwd_ctx = CryptContext(schemes=["bcrypt"], deprecated="auto")
+    user = User(
+        email="evaluator2@example.com",
+        hashed_password=pwd_ctx.hash("EvalPass2!"),
+        role="evaluator",
+        is_active=True,
+        created_at=datetime.now(UTC),
+    )
+    db.add(user)
+    db.flush()
+    db.refresh(user)
+    return user
+
+
+@pytest.fixture()
+def evaluator2_token(evaluator2_user: User) -> str:
+    return mint_access_token(evaluator2_user.id)

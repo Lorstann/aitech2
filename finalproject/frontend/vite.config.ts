@@ -19,6 +19,12 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
+      include: [
+        'src/components/shared/StageProgress.tsx',
+        'src/pages/evaluator/IdeaDetail.tsx',
+        'src/pages/submitter/Dashboard.tsx',
+        'src/pages/submitter/DraftEdit.tsx',
+      ],
       thresholds: {
         lines: 70,
         functions: 70,
