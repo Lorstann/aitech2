@@ -2,7 +2,7 @@
 
 > **Story ID:** 02-S02
 > **Epic:** EPIC-02: Task Lifecycle (CRUD)
-> **Status:** To Do
+> **Status:** Done
 > **Sprint:** Backlog
 > **Author:** SDD Masterclass
 > **Last Updated:** 2026-05-05

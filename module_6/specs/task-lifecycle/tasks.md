@@ -43,8 +43,8 @@ Phase 1 (Setup)
 **Purpose**: Create the test-utility files required by every subsequent story.
 These MUST exist before any test task begins.
 
-- [ ] T001 Create canonical localStorage Fake in `src/test-utils/localStorageMock.ts` (Constitution §6 pattern: IIFE with `getItem`, `setItem`, `removeItem`, `clear`)
-- [ ] T002 Create test factory helpers in `src/test-utils/factories.ts`: `createTestTask(overrides?)` returning a valid `Task`; `createTestBoard(columnCount?)` returning a valid `BoardState`
+- [X] T001 Create canonical localStorage Fake in `src/test-utils/localStorageMock.ts` (Constitution §6 pattern: IIFE with `getItem`, `setItem`, `removeItem`, `clear`)
+- [X] T002 Create test factory helpers in `src/test-utils/factories.ts`: `createTestTask(overrides?)` returning a valid `Task`; `createTestBoard(columnCount?)` returning a valid `BoardState`
 
 ---
 
@@ -52,8 +52,8 @@ These MUST exist before any test task begins.
 
 **Purpose**: Types and storage operations that every story depends on.
 
-- [ ] T003 Verify or extend `src/types/index.ts`: ensure `Task` interface has `id`, `title`, `status`, `tag?`, `createdAt` fields; add `TaskStatus = 'todo' | 'inProgress' | 'done'` if absent
-- [ ] T004 Verify or extend `src/services/storage.ts`: ensure it exports `getTasks()`, `saveTask(task)`, `updateTask(task)`, `deleteTask(id)` — all reading/writing the same localStorage key constant
+- [X] T003 Verify or extend `src/types/index.ts`: ensure `Task` interface has `id`, `title`, `status`, `tag?`, `createdAt` fields; add `TaskStatus = 'todo' | 'inProgress' | 'done'` if absent
+- [X] T004 Verify or extend `src/services/storage.ts`: ensure it exports `getTasks()`, `saveTask(task)`, `updateTask(task)`, `deleteTask(id)` — all reading/writing the same localStorage key constant
 
 ---
 
@@ -64,7 +64,7 @@ These MUST exist before any test task begins.
 
 ### Tests (write first — must be RED before T006)
 
-- [ ] T005 [P] [US1] Write `src/components/TaskCard/TaskCard.test.tsx` with tests for all 5 ACs:
+- [X] T005 [P] [US1] Write `src/components/TaskCard/TaskCard.test.tsx` with tests for all 5 ACs:
   - `it('should display title and tag label when task has both')`
   - `it('should not render tag element when task has no tag')`
   - `it('should show edit and delete buttons at all times without hover')`
@@ -73,8 +73,8 @@ These MUST exist before any test task begins.
 
 ### Implementation
 
-- [ ] T006 [US1] Create `src/components/TaskCard/index.tsx`: `TaskCardProps` interface with `task: Task`, `onEdit`, `onDelete` callbacks; render title, conditional tag pill, edit and delete buttons; `role="article"` on wrapper; JSX text nodes only (no `dangerouslySetInnerHTML`)
-- [ ] T007 [P] [US1] Create `src/components/TaskCard/TaskCard.module.css` with layout styles for card, tag pill, and action buttons
+- [X] T006 [US1] Create `src/components/TaskCard/index.tsx`: `TaskCardProps` interface with `task: Task`, `onEdit`, `onDelete` callbacks; render title, conditional tag pill, edit and delete buttons; `role="article"` on wrapper; JSX text nodes only (no `dangerouslySetInnerHTML`)
+- [X] T007 [P] [US1] Create `src/components/TaskCard/TaskCard.module.css` with layout styles for card, tag pill, and action buttons
 
 ---
 
@@ -87,7 +87,7 @@ These MUST exist before any test task begins.
 
 ### Tests (write first — must be RED before T009)
 
-- [ ] T008 [US2] Write `src/components/TaskForm/TaskForm.test.tsx` with tests for all 5 ACs:
+- [X] T008 [US2] Write `src/components/TaskForm/TaskForm.test.tsx` with tests for all 5 ACs:
   - `it('should add task card to To Do column within 500ms when valid title submitted')`
   - `it('should display both title and tag on new card when tag is provided')`
   - `it('should persist new task to localStorage on form submit')`
@@ -96,8 +96,8 @@ These MUST exist before any test task begins.
 
 ### Implementation
 
-- [ ] T009 [US2] Create `src/components/TaskForm/index.tsx`: title `<input>` + tag `<input>` with explicit `<label>` elements; Submit and Cancel buttons; on Submit call `saveTask()` via storage service and update board state; assign `crypto.randomUUID()` as task `id`; initial `status: 'todo'`
-- [ ] T010 [P] [US2] Create `src/components/TaskForm/TaskForm.module.css`
+- [X] T009 [US2] Create `src/components/TaskForm/index.tsx`: title `<input>` + tag `<input>` with explicit `<label>` elements; Submit and Cancel buttons; on Submit call `saveTask()` via storage service and update board state; assign `crypto.randomUUID()` as task `id`; initial `status: 'todo'`
+- [X] T010 [P] [US2] Create `src/components/TaskForm/TaskForm.module.css`
 
 ---
 
@@ -110,7 +110,7 @@ These MUST exist before any test task begins.
 
 ### Tests (write first — must be RED before T012)
 
-- [ ] T011 [P] [US3] Write `src/utils/validateTaskInputs.test.ts` with tests for all 5 ACs:
+- [X] T011 [P] [US3] Write `src/utils/validateTaskInputs.test.ts` with tests for all 5 ACs:
   - `it('should return title error "Task title is required" when title is empty string')`
   - `it('should return title error "Task title must be 140 characters or fewer" when title has 141 chars')`
   - `it('should return tag error "Project tag must be 20 characters or fewer" when tag has 21 chars')`
@@ -119,8 +119,8 @@ These MUST exist before any test task begins.
 
 ### Implementation
 
-- [ ] T012 [P] [US3] Create `src/utils/validateTaskInputs.ts`: pure function `validateTaskInputs(inputs: { title: string; tag: string }): { titleError?: string; tagError?: string }` with the three exact error strings mandated by the ACs
-- [ ] T013 [US3] Wire `validateTaskInputs` into `TaskForm`: call on Submit; display errors as `<p role="alert" id="[field]-error">` below each field; link via `aria-describedby`; clear field error on that field's `onChange`
+- [X] T012 [P] [US3] Create `src/utils/validateTaskInputs.ts`: pure function `validateTaskInputs(inputs: { title: string; tag: string }): { titleError?: string; tagError?: string }` with the three exact error strings mandated by the ACs
+- [X] T013 [US3] Wire `validateTaskInputs` into `TaskForm`: call on Submit; display errors as `<p role="alert" id="[field]-error">` below each field; link via `aria-describedby`; clear field error on that field's `onChange`
 
 ---
 
@@ -133,7 +133,7 @@ These MUST exist before any test task begins.
 
 ### Tests (write first — must be RED before T015)
 
-- [ ] T014 [US4] Write `src/features/task-lifecycle/TaskLifecycle.test.tsx` with tests for all 5 ACs:
+- [X] T014 [US4] Write `src/features/task-lifecycle/TaskLifecycle.test.tsx` with tests for all 5 ACs:
   - `it('should show inline edit form pre-filled with current title and tag when edit button clicked')`
   - `it('should update card display and localStorage when valid new title is saved')`
   - `it('should discard changes and show original title when Escape is pressed')`
@@ -142,8 +142,8 @@ These MUST exist before any test task begins.
 
 ### Implementation
 
-- [ ] T015 [US4] Extend `src/components/TaskCard/index.tsx` with inline edit mode: controlled `isEditing` state; when editing, render pre-filled title and tag inputs with Save/Cancel; on Save call `updateTask()` via storage service; on Cancel restore original values; reuse `validateTaskInputs` for Save validation; move focus to title input on open, back to card on close
-- [ ] T016 [US4] Wire `updateTask(task)` in `src/services/storage.ts` if not yet present; verify unit test in `storage.test.ts` covers update path
+- [X] T015 [US4] Extend `src/components/TaskCard/index.tsx` with inline edit mode: controlled `isEditing` state; when editing, render pre-filled title and tag inputs with Save/Cancel; on Save call `updateTask()` via storage service; on Cancel restore original values; reuse `validateTaskInputs` for Save validation; move focus to title input on open, back to card on close
+- [X] T016 [US4] Wire `updateTask(task)` in `src/services/storage.ts` if not yet present; verify unit test in `storage.test.ts` covers update path
 
 ---
 
@@ -156,7 +156,7 @@ These MUST exist before any test task begins.
 
 ### Tests (write first — must be RED before T018)
 
-- [ ] T017 [US5] Write `src/components/ConfirmDialog/ConfirmDialog.test.tsx` with tests for all 5 ACs:
+- [X] T017 [US5] Write `src/components/ConfirmDialog/ConfirmDialog.test.tsx` with tests for all 5 ACs:
   - `it('should display exact text "Delete this task? This cannot be undone." when delete button clicked')`
   - `it('should remove task card and update localStorage when Delete is confirmed')`
   - `it('should decrement column task count by 1 when Delete is confirmed')`
@@ -165,9 +165,9 @@ These MUST exist before any test task begins.
 
 ### Implementation
 
-- [ ] T018 [US5] Create `src/components/ConfirmDialog/index.tsx`: `ConfirmDialogProps` with `message`, `onConfirm`, `onCancel`; render `<dialog role="dialog" aria-modal="true">`; focus trap cycling between Confirm and Cancel buttons; Escape key calls `onCancel`; static message text matches AC exactly
-- [ ] T019 [P] [US5] Create `src/components/ConfirmDialog/ConfirmDialog.module.css`
-- [ ] T020 [US5] Wire delete button in `TaskCard` to open `ConfirmDialog`; on confirm call `deleteTask(task.id)` via storage service and remove task from board state; return focus to next card (or column header) on confirm, back to delete button on cancel
+- [X] T018 [US5] Create `src/components/ConfirmDialog/index.tsx`: `ConfirmDialogProps` with `message`, `onConfirm`, `onCancel`; render `<dialog role="dialog" aria-modal="true">`; focus trap cycling between Confirm and Cancel buttons; Escape key calls `onCancel`; static message text matches AC exactly
+- [X] T019 [P] [US5] Create `src/components/ConfirmDialog/ConfirmDialog.module.css`
+- [X] T020 [US5] Wire delete button in `TaskCard` to open `ConfirmDialog`; on confirm call `deleteTask(task.id)` via storage service and remove task from board state; return focus to next card (or column header) on confirm, back to delete button on cancel
 
 ---
 
@@ -181,7 +181,7 @@ These MUST exist before any test task begins.
 
 ### Tests (write first — must be RED before T022)
 
-- [ ] T021 [P] [US6] Write `src/utils/tagColour.test.ts` with tests for all 5 ACs:
+- [X] T021 [P] [US6] Write `src/utils/tagColour.test.ts` with tests for all 5 ACs:
   - `it('should return the same colour object on repeated calls with the same tag string')`
   - `it('should return visually distinct colours for two different tag strings')`
   - `it('should return null or undefined when tag is empty string or undefined')`
@@ -190,8 +190,8 @@ These MUST exist before any test task begins.
 
 ### Implementation
 
-- [ ] T022 [P] [US6] Create `src/utils/tagColour.ts`: export `getTagColour(tag: string): { background: string; text: string } | null`; define a fixed palette of 8 WCAG-AA-compliant colour pairs (pre-validated); assign by `sum-of-char-codes % 8`; return `null` for empty/undefined input
-- [ ] T023 [US6] Render tag colour pill in `src/components/TaskCard/index.tsx`: call `getTagColour(task.tag)`; if non-null apply `style={{ backgroundColor, color }}` to tag `<span>`; if null render nothing
+- [X] T022 [P] [US6] Create `src/utils/tagColour.ts`: export `getTagColour(tag: string): { background: string; text: string } | null`; define a fixed palette of 8 WCAG-AA-compliant colour pairs (pre-validated); assign by `sum-of-char-codes % 8`; return `null` for empty/undefined input
+- [X] T023 [US6] Render tag colour pill in `src/components/TaskCard/index.tsx`: call `getTagColour(task.tag)`; if non-null apply `style={{ backgroundColor, color }}` to tag `<span>`; if null render nothing
 
 ---
 
@@ -199,10 +199,10 @@ These MUST exist before any test task begins.
 
 **Purpose**: Enforce quality gates and update spec statuses. Run after all story phases complete.
 
-- [ ] T024 [P] Run `npm run lint` (`eslint src --ext .ts,.tsx --max-warnings 0`) and fix all reported issues
-- [ ] T025 [P] Run `npm run coverage` (`vitest run --coverage`) and verify line ≥ 80%, branch ≥ 75%; add missing tests to reach threshold
-- [ ] T026 Run `tsc --noEmit` and fix all TypeScript strict-mode errors (zero tolerance)
-- [ ] T027 Update status to `Done` in all 6 story files: `story-02-S01-render-task-card.md` through `story-02-S06-project-tag-colour.md`
+- [X] T024 [P] Run `npm run lint` (`eslint src --ext .ts,.tsx --max-warnings 0`) and fix all reported issues
+- [X] T025 [P] Run `npm run coverage` (`vitest run --coverage`) and verify line ≥ 80%, branch ≥ 75%; add missing tests to reach threshold
+- [X] T026 Run `tsc --noEmit` and fix all TypeScript strict-mode errors (zero tolerance)
+- [X] T027 Update status to `Done` in all 6 story files: `story-02-S01-render-task-card.md` through `story-02-S06-project-tag-colour.md`
 
 ---
 
