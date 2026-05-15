@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss/base';
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
@@ -11,11 +11,26 @@
 
   body {
     font-family: 'Inter', system-ui, sans-serif;
-    background-color: #f8fafc;
+    background-color: #f5f3ff;
+    background-image:
+      radial-gradient(at 20% 10%, hsla(252, 100%, 95%, 0.7) 0px, transparent 60%),
+      radial-gradient(at 85% 5%,  hsla(289, 100%, 95%, 0.5) 0px, transparent 50%),
+      radial-gradient(at 0%  85%,  hsla(220, 100%, 96%, 0.5) 0px, transparent 50%);
+    background-attachment: fixed;
     color: #111827;
   }
 
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background-color: #d1d5db; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb { background-color: #c7d2fe; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background-color: #a5b4fc; }
+}
+
+@layer utilities {
+  .text-gradient-brand {
+    background: linear-gradient(135deg, #4338ca 0%, #7c3aed 50%, #c026d3 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
 }

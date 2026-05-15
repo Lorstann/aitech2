@@ -35,7 +35,7 @@ cp .env.example .env
 alembic upgrade head
 
 # Start dev server
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --port 8000 --limit-max-size 30000000
 ```
 
 Backend API available at: http://localhost:8000  

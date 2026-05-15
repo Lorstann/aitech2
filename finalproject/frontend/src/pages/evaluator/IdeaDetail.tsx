@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ideasApi } from '../../api/ideas';
+import { filesApi } from '../../api/files';
 import { evaluationsApi } from '../../api/evaluations';
 import { ExtraFieldsDisplay } from '../../components/ExtraFieldsDisplay';
+import AttachmentCard from '../../components/attachments/AttachmentCard';
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   submitted: { label: 'Submitted', color: 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200' },
@@ -25,6 +27,13 @@ export default function EvaluatorIdeaDetail() {
   const { data: idea, isLoading, isError } = useQuery({
     queryKey: ['idea', ideaId],
     queryFn: () => ideasApi.getIdea(ideaId),
+  });
+
+  // US-022: evaluators also see attachment cards
+  const { data: attachments = [] } = useQuery({
+    queryKey: ['attachments', ideaId],
+    queryFn: () => filesApi.listAttachments(ideaId),
+    enabled: !!ideaId,
   });
 
   const patchMutation = useMutation({
@@ -151,20 +160,21 @@ export default function EvaluatorIdeaDetail() {
           </div>
         </dl>
 
-        {idea.attachment && (
-          <div className="px-6 py-4">
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Attachment</p>
-            <a
-              href={`/api/ideas/${idea.id}/attachment`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700"
-            >
-              📎 {idea.attachment.display_filename}
-              <span className="text-gray-400">({(idea.attachment.file_size_bytes / 1024).toFixed(1)} KB)</span>
-            </a>
-          </div>
-        )}
+        {/* US-022: attachment cards */}
+        <div className="px-6 py-4">
+          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Attachments</p>
+          {attachments.length === 0 ? (
+            <p className="text-sm text-gray-400">No attachments</p>
+          ) : (
+            <ul className="space-y-2">
+              {attachments.map((att) => (
+                <li key={att.id}>
+                  <AttachmentCard attachment={att} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
 
       {/* Action section */}

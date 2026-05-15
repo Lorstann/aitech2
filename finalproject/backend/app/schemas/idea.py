@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -56,6 +56,7 @@ class IdeaListItem(BaseModel):
     category: str
     status: str
     created_at: datetime
+    updated_at: datetime | None = None
     is_overdue: bool = False
     extra_fields: dict[str, Any] = Field(default_factory=dict)
     submitter_email: str = ""
@@ -73,6 +74,7 @@ class IdeaDetailResponse(BaseModel):
     status: str
     created_at: datetime
     status_changed_at: datetime
+    updated_at: datetime | None = None
     is_overdue: bool = False
     extra_fields: dict[str, Any] = Field(default_factory=dict)
     attachment: AttachmentResponse | None = None
@@ -86,3 +88,14 @@ class PaginatedIdeas(BaseModel):
     total: int
     page: int
     page_size: int
+
+
+class IdeaSaveRequest(BaseModel):
+    """Lenient schema used by PATCH /ideas/{id} for draft re-saves and submissions."""
+
+    title: str = Field(..., min_length=1, max_length=255)
+    category: str
+    description: str | None = None
+    expected_impact: str | None = None
+    extra_fields: dict[str, Any] | None = None
+    intent: Literal["draft", "submit"] = "draft"

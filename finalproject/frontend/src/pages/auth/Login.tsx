@@ -54,36 +54,40 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-slate-100 via-blue-50 to-slate-100">
-      {/* Left brand panel */}
-      <div className="hidden lg:flex lg:w-2/5 bg-primary-700 flex-col justify-between p-12">
+    <div className="flex min-h-screen">
+      {/* Left brand panel — gradient */}
+      <div className="hidden lg:flex lg:w-2/5 bg-gradient-brand flex-col justify-between p-12 relative overflow-hidden">
+        {/* Decorative circles */}
+        <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-white/5" />
+        <div className="absolute bottom-16 -left-16 w-56 h-56 rounded-full bg-white/5" />
         <div>
-          <span className="text-white font-bold text-2xl tracking-tight">
+          <span className="text-white font-extrabold text-2xl tracking-tight">
             Innovat<span className="text-primary-200">EPAM</span>
           </span>
-          <p className="mt-2 text-primary-200 text-sm">Innovation Portal</p>
+          <p className="mt-2 text-primary-200 text-sm font-medium">Innovation Portal</p>
         </div>
-        <div className="space-y-6">
+        <div className="space-y-6 relative z-10">
+          <div className="w-10 h-1 rounded-full bg-gradient-to-r from-accent-400 to-primary-300" />
           <blockquote className="text-white/90 text-lg font-light leading-relaxed">
-            "The best way to predict the future is to invent it."
+            &ldquo;The best way to predict the future is to invent it.&rdquo;
           </blockquote>
-          <p className="text-primary-300 text-sm">Share your ideas. Shape the future.</p>
+          <p className="text-primary-200 text-sm">Share your ideas. Shape the future.</p>
         </div>
-        <p className="text-primary-400 text-xs">&copy; {new Date().getFullYear()} EPAM Systems</p>
+        <p className="text-primary-300/60 text-xs">&copy; {new Date().getFullYear()} EPAM Systems</p>
       </div>
 
       {/* Right form panel */}
-      <div className="flex-1 flex items-center justify-center px-6 py-12">
+      <div className="flex-1 flex items-center justify-center px-6 py-12 bg-mesh-bg">
         <div className="w-full max-w-md">
           {/* Mobile logo */}
           <div className="lg:hidden text-center mb-8">
-            <span className="text-primary-700 font-bold text-xl tracking-tight">
-              Innovat<span className="text-gray-400">EPAM</span>
+            <span className="font-extrabold text-xl tracking-tight text-gradient-brand">
+              InnovatEPAM
             </span>
           </div>
 
-          <div className="bg-white rounded-2xl shadow-card-md p-8">
-            <h1 className="text-2xl font-semibold text-gray-900 mb-1">Welcome back</h1>
+          <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-card-colored ring-1 ring-primary-100 p-8">
+            <h1 className="text-2xl font-bold text-gray-900 mb-1">Welcome back</h1>
             <p className="text-sm text-gray-500 mb-7">Sign in to your account to continue</p>
 
             {lockoutMessage && (
@@ -108,7 +112,7 @@ export default function Login() {
                   id="email"
                   type="email"
                   {...register('email')}
-                  className="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition"
+                  className="w-full rounded-lg border border-primary-200 bg-primary-50/40 px-3.5 py-2.5 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition"
                   placeholder="you@example.com"
                 />
                 {errors.email && (
@@ -124,7 +128,7 @@ export default function Login() {
                   id="password"
                   type="password"
                   {...register('password')}
-                  className="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition"
+                  className="w-full rounded-lg border border-primary-200 bg-primary-50/40 px-3.5 py-2.5 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition"
                   placeholder="••••••••"
                 />
                 {errors.password && (
@@ -135,7 +139,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full rounded-lg bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                className="w-full rounded-lg bg-gradient-brand px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition shadow-md shadow-primary-500/25"
               >
                 {isSubmitting ? 'Signing in…' : 'Sign in'}
               </button>

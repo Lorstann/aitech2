@@ -7,16 +7,17 @@ def _auth_headers(token: str) -> dict:
     return {"Authorization": f"Bearer {token}"}
 
 
-IDEA_PAYLOAD = {
+IDEA_FORM = {
     "title": "Eval Test Idea",
     "description": "A detailed description.",
     "category": "Other",
     "expected_impact": "Big impact.",
+    "extra_fields_json": "{}",
 }
 
 
 def _create_idea(client: TestClient, token: str) -> int:
-    resp = client.post("/ideas", json=IDEA_PAYLOAD, headers=_auth_headers(token))
+    resp = client.post("/ideas", data=IDEA_FORM, headers=_auth_headers(token))
     assert resp.status_code == 201
     return resp.json()["id"]
 
